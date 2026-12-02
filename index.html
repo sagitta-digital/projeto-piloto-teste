@@ -20,6 +20,11 @@
     h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05}
     h2{font-size:clamp(2.6rem,5.2vw,4.8rem);letter-spacing:-.045em}
     :focus-visible{outline:3px solid var(--orange);outline-offset:6px}
+    body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+    html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+    .whatsapp-float{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border:2px solid #fff;border-radius:50%;background:#075e54;color:#fff}
+    .whatsapp-float svg{width:28px;height:28px;pointer-events:none}
+    .whatsapp-float:focus-visible{outline:3px solid #30251e;outline-offset:3px;box-shadow:0 0 0 3px #fff,0 0 0 7px #fff}
     .wrap{width:min(1240px,calc(100% - 64px));margin-inline:auto}
     .skip{position:fixed;top:12px;left:12px;transform:translateY(-160%);z-index:10;background:var(--ink);color:white;padding:12px 20px;border-radius:8px}
     .skip:focus{transform:translateY(0)}
@@ -268,6 +273,12 @@
       <a class="text-link" href="#inicio">Voltar ao topo <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
+  <a class="whatsapp-float" href="https://wa.me/59175750797" aria-label="Falar pelo WhatsApp">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M21 11.5a9 9 0 0 1-13.4 7.9L3 21l1.6-4.6A9 9 0 1 1 21 11.5Z"/>
+      <path d="M8 7h2l1 3-1.5 1a8 8 0 0 0 3.5 3.5l1-1.5 3 1v2c0 .6-.4 1-1 1A10 10 0 0 1 7 8c0-.6.4-1 1-1Z"/>
+    </svg>
+  </a>
   <script>
     (() => {
       const filters = document.querySelector('.filters');
