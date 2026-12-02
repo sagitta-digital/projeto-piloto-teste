@@ -68,7 +68,8 @@
     .section{padding-block:100px}
     .section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:40px}
     .section-heading>p{max-width:275px;color:var(--muted);font-size:.9rem}
-    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .filter-status{margin-bottom:30px;color:var(--ink);font-size:.85rem}
     .filter{background:transparent;border:1px solid var(--line);border-radius:100px;padding:10px 21px;min-height:44px;color:var(--ink);font-size:.8rem;transition:background .2s,border-color .2s,color .2s}
     .filter:hover{border-color:var(--olive)}
     .filter[aria-pressed='true']{background:var(--olive);border-color:var(--olive);color:white}
@@ -201,7 +202,7 @@
         <button class="filter" type="button" data-filter="doces" aria-pressed="false" aria-controls="produtos">Doces & folhados</button>
         <button class="filter" type="button" data-filter="cafe" aria-pressed="false" aria-controls="produtos">Café</button>
       </div>
-      <p class="sr-only" id="filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p class="filter-status" id="filter-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       <div class="products" id="produtos">
         <article class="product reveal" data-category="paes">
           <div class="product-image"><img src="https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=720&q=80" width="720" height="774" alt="Seleção de pães de casca dourada" loading="lazy" decoding="async"><span class="tag">O essencial</span></div>
@@ -286,6 +287,8 @@
       const buttons = Array.from(filters.querySelectorAll('button'));
       const products = Array.from(document.querySelectorAll('[data-category]'));
       const status = document.getElementById('filter-status');
+      status.textContent = `Exibindo ${products.length} de ${products.length} produtos`;
+      status.hidden = false;
       filters.hidden = false;
       buttons.forEach(button => {
         button.addEventListener('click', () => {
@@ -300,7 +303,7 @@
               count += 1;
             }
           });
-          status.textContent = `${count} ${count === 1 ? 'sabor exibido' : 'sabores exibidos'}: ${button.textContent}.`;
+          status.textContent = `Exibindo ${count} de ${products.length} produtos`;
         });
       });
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');

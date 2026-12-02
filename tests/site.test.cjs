@@ -17,16 +17,49 @@ test('página tem idioma, título, viewport e destino dos links internos', () =>
   for (const a of d.querySelectorAll('a[href^="#"]')) assert.ok(d.getElementById(a.hash.slice(1)), `Destino ausente: ${a.hash}`);
   dom.window.close();
 });
-test('filtro de sabores muda produtos, seleção acessível e anúncio', () => {
-  const dom = page(true), d = dom.window.document, products = [...d.querySelectorAll('[data-category]')];
-  assert.ok(products.length > 0); assert.equal(d.querySelector('.filters').hidden, false);
-  for (const b of d.querySelectorAll('.filters button')) {
-    b.click(); const visible = products.filter(p => !p.hidden);
-    const expected = products.filter(p => b.dataset.filter === 'todos' || p.dataset.category === b.dataset.filter);
-    assert.deepEqual(visible, expected); assert.ok(visible.length > 0);
+test('contador fica entre os filtros e os produtos na ordem do HTML', () => {
+  const dom = page(), d = dom.window.document;
+  const status = d.getElementById('filter-status');
+  assert.equal(d.querySelector('.filters').nextElementSibling, status);
+  assert.equal(status.nextElementSibling, d.getElementById('produtos'));
+  assert.equal(status.classList.contains('sr-only'), false);
+  dom.window.close();
+});
+test('contador inicia com o total e acompanha cada categoria e o retorno a Todos', () => {
+  const dom = page(true), d = dom.window.document;
+  const products = [...d.querySelectorAll('[data-category]')];
+  const buttons = [...d.querySelectorAll('.filters button')];
+  const todos = buttons.find(b => b.dataset.filter === 'todos');
+  const status = d.getElementById('filter-status');
+  assert.ok(products.length > 0);
+  assert.ok(todos);
+  assert.equal(d.querySelector('.filters').hidden, false);
+  function check(button) {
+    const visible = products.filter(p => !p.hidden);
+    const expected = products.filter(p => button.dataset.filter === 'todos' || p.dataset.category === button.dataset.filter);
+    assert.deepEqual(visible, expected);
+    assert.equal(status.textContent, `Exibindo ${visible.length} de ${products.length} produtos`);
+    assert.equal(status.hidden, false);
+    assert.equal(d.getElementById('filter-status'), status);
+    assert.equal(status.getAttribute('role'), 'status');
+    assert.equal(status.getAttribute('aria-live'), 'polite');
+    assert.equal(status.getAttribute('aria-atomic'), 'true');
     assert.equal(d.querySelectorAll('.filters button[aria-pressed="true"]').length, 1);
-    assert.equal(b.getAttribute('aria-pressed'), 'true');
-    assert.ok(d.getElementById('filter-status').textContent.startsWith(String(visible.length)));
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+  }
+  check(todos);
+  for (const b of buttons.filter(button => button !== todos)) {
+    assert.equal(b.type, 'button');
+    assert.equal(b.disabled, false);
+    assert.equal(b.tabIndex, 0);
+    b.focus();
+    b.click();
+    check(b);
+    assert.equal(d.activeElement, b, 'Atualizar o contador não deve mover o foco');
+    todos.focus();
+    todos.click();
+    check(todos);
+    assert.equal(d.activeElement, todos);
   }
   dom.window.close();
 });
