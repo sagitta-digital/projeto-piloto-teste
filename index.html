@@ -294,7 +294,7 @@
           let count = 0;
           products.forEach(product => {
             const visible = category === 'todos' || product.dataset.category === category;
-            product.hidden = !visible;
+            product.hidden = false;
             if (visible) {
               product.classList.remove('is-pending');
               count += 1;
