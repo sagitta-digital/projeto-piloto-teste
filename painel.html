@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Painel — Forno & Afeto</title>
+  <style>
+    :root{--paper:#f6f1e7;--ink:#30251e;--muted:#716357;--orange:#a64222}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif;overflow-wrap:anywhere}main{width:min(40rem,calc(100% - 32px));margin:32px auto;padding:24px;border:1px solid var(--muted);border-radius:24px}h1,h2{font-family:Georgia,'Times New Roman',serif;line-height:1.2;font-weight:400}h1{font-size:2.3rem}h2{font-size:1.7rem}p{margin-block:16px}a{color:var(--ink);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;padding:6px 0}nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}button{min-height:48px;max-width:100%;padding:12px 22px;border:1px solid var(--ink);border-radius:24px;background:var(--ink);color:var(--paper);font:inherit;cursor:pointer;white-space:normal}button:disabled{background:var(--muted);border-color:var(--muted);color:#fff;cursor:wait}:focus-visible{outline:3px solid var(--orange);outline-offset:3px}#error{color:var(--orange);font-weight:600}#status:empty,#error:empty{margin:0}li{margin-block:12px}ul{padding-left:22px}
+  </style>
+  <script defer src="vendor/supabase.js"></script>
+  <script defer src="auth-config.js"></script>
+  <script defer src="auth.js"></script>
+</head>
+<body data-page="panel">
+  <main>
+    <h1>Seu painel</h1>
+    <p>Consulte sua identificação e um resumo da página pública.</p>
+    <nav aria-label="Navegação do painel">
+      <a href="index.html">Página pública</a>
+      <button id="logout" type="button" disabled>Sair da conta</button>
+    </nav>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Verificando sua sessão…</p>
+    <p id="error" role="alert" aria-atomic="true"></p>
+    <noscript><p>Ative o JavaScript para validar sua sessão. <a href="auth.html">Ir para login</a></p></noscript>
+    <section id="account" hidden aria-labelledby="account-title">
+      <h2 id="account-title">Sua conta</h2>
+      <p>Nome: <strong id="user-name"></strong></p>
+      <p>E-mail: <span id="user-email"></span></p>
+      <h2>Forno & Afeto</h2>
+      <p>Um conceito de padaria artesanal imaginada para reunir pão de longa fermentação, café e o prazer de estar à mesa.</p>
+      <ul>
+        <li>Pão de longa fermentação: casca que estala e miolo cheio de personalidade.</li>
+        <li>Croissant amanteigado: delicado por fora, leve por dentro.</li>
+        <li>Café para ficar: uma pausa para acompanhar um pão e uma boa conversa.</li>
+      </ul>
+      <p>A essência do conceito é respeitar o tempo, valorizar ingredientes simples e compartilhar uma mesa que acolhe.</p>
+      <p>Seleção conceitual. Imagens e produtos ilustrativos; cardápio e disponibilidade a confirmar. Esta demonstração não recebe pedidos nem realiza pagamentos.</p>
+      <a href="index.html#sabores">Consultar todos os detalhes públicos</a>
+    </section>
+  </main>
+</body>
+</html>
