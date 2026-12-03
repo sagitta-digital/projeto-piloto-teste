@@ -199,6 +199,84 @@ test('Auth simulado: recuperação usa callback explícito e não afirma entrega
   p.dom.window.close();
 });
 
+test('Auth simulado: cadastro ocupado bloqueia duplicação e rejeita sessão inesperada', async () => {
+  let complete, calls = 0, logoutScope;
+  const p = authPage('auth.html', '?mode=signup', {
+    signUp: () => { calls++; return new Promise(resolve => { complete = resolve; }); },
+    signOut: async options => { logoutScope = options.scope; return { error: null }; }
+  });
+  fillAuth(p, 'signup');
+  p.d.getElementById('signup-name').value = 'Nome de teste';
+  submitAuth(p, 'signup-form');
+  submitAuth(p, 'signup-form');
+  assert.equal(calls, 1);
+  assert.equal(p.d.querySelector('#signup-form button').disabled, true);
+  assert.equal(p.d.getElementById('signup-form').getAttribute('aria-busy'), 'true');
+  complete({ data: { session: { user: p.user } }, error: null });
+  await settleAuth();
+  assert.equal(logoutScope, 'local');
+  assert.deepEqual(p.redirects, []);
+  assert.match(p.d.getElementById('error').textContent, /configuração de confirmação de e-mail/i);
+  assert.equal(p.d.getElementById('signup-password').value, '');
+  assert.equal(p.d.querySelector('#signup-form button').disabled, false);
+  assert.equal(p.d.getElementById('signup-form').hasAttribute('aria-busy'), false);
+  p.dom.window.close();
+});
+
+test('Auth simulado: política de senha e falha de rede no cadastro permitem nova tentativa', async () => {
+  for (const network of [false, true]) {
+    let calls = 0;
+    const p = authPage('auth.html', '?mode=signup', {
+      signUp: async () => {
+        calls++;
+        if (calls > 1) return { data: { session: null }, error: null };
+        if (network) throw new TypeError('rede simulada indisponível');
+        return { error: { code: 'weak_password', message: 'Política simulada.' } };
+      }
+    });
+    fillAuth(p, 'signup');
+    p.d.getElementById('signup-name').value = 'Nome de teste';
+    submitAuth(p, 'signup-form');
+    await settleAuth();
+    assert.match(p.d.getElementById('error').textContent, network ? /conexão/i : /política do serviço/i);
+    assert.equal(p.d.getElementById('signup-password').value, '');
+    assert.equal(p.d.querySelector('#signup-form button').disabled, false);
+    fillAuth(p, 'signup');
+    submitAuth(p, 'signup-form');
+    await settleAuth();
+    assert.equal(calls, 2);
+    assert.equal(p.d.getElementById('error').textContent, '');
+    assert.match(p.d.getElementById('status').textContent, /confirmar/i);
+    assert.deepEqual(p.redirects, []);
+    p.dom.window.close();
+  }
+});
+
+test('Auth simulado: falha ao sair oculta identificação e permite repetir a saída', async () => {
+  let calls = 0;
+  const p = authPage('painel.html', '', {
+    signOut: async () => {
+      calls++;
+      if (calls === 1) throw new TypeError('rede simulada indisponível');
+      return { error: null };
+    }
+  });
+  await settleAuth();
+  p.d.getElementById('logout').click();
+  await settleAuth();
+  assert.equal(p.d.getElementById('account').hidden, true);
+  assert.equal(p.d.getElementById('user-name').textContent, '');
+  assert.equal(p.d.getElementById('user-email').textContent, '');
+  assert.equal(p.d.getElementById('logout').disabled, false);
+  assert.match(p.d.getElementById('error').textContent, /Não foi possível confirmar a saída/i);
+  assert.deepEqual(p.redirects, []);
+  p.d.getElementById('logout').click();
+  await settleAuth();
+  assert.equal(calls, 2);
+  assert.deepEqual(p.redirects, ['auth.html?reason=logout']);
+  p.dom.window.close();
+});
+
 test('telas Auth: rótulos, anúncio de erros e SDK anterior ao controlador', () => {
   for (const file of ['auth.html', 'painel.html']) {
     const dom = new JSDOM(readFileSync(file, 'utf8'));
