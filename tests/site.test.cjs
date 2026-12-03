@@ -277,6 +277,55 @@ test('Auth simulado: falha ao sair oculta identificação e permite repetir a sa
   p.dom.window.close();
 });
 
+test('Auth simulado: cadastro rejeita e-mail inválido antes de chamar o serviço', async () => {
+  let calls = 0;
+  const p = authPage('auth.html', '?mode=signup', {
+    signUp: async () => { calls++; return { data: { session: null }, error: null }; }
+  });
+  fillAuth(p, 'signup');
+  p.d.getElementById('signup-name').value = 'Nome de teste';
+  p.d.getElementById('signup-email').value = 'endereco-invalido';
+  submitAuth(p, 'signup-form');
+  await settleAuth();
+  assert.equal(calls, 0);
+  assert.equal(p.d.getElementById('signup-email').validity.typeMismatch, true);
+  assert.equal(p.d.querySelector('#signup-form button').disabled, false);
+  assert.deepEqual(p.redirects, []);
+  p.dom.window.close();
+});
+
+test('Auth simulado: sessão que deixa de ser válida remove identificação já exibida', async () => {
+  const p = authPage('painel.html');
+  await settleAuth();
+  assert.equal(p.d.getElementById('account').hidden, false);
+  p.auth.getUser = async () => ({ data: { user: null }, error: { code: 'refresh_token_not_found' } });
+  p.event('TOKEN_REFRESHED');
+  assert.equal(p.d.getElementById('account').hidden, true);
+  assert.equal(p.d.getElementById('user-name').textContent, '');
+  assert.equal(p.d.getElementById('user-email').textContent, '');
+  await settleAuth();
+  assert.equal(p.d.getElementById('account').hidden, true);
+  assert.equal(p.redirects[0], 'auth.html?reason=session');
+  p.dom.window.close();
+});
+
+test('Auth simulado: resposta de validação atrasada não restaura dados após saída', async () => {
+  const p = authPage('painel.html');
+  await settleAuth();
+  let complete;
+  p.auth.getUser = () => new Promise(resolve => { complete = resolve; });
+  p.event('TOKEN_REFRESHED');
+  assert.equal(typeof complete, 'function');
+  p.event('SIGNED_OUT');
+  complete({ data: { user: p.user }, error: null });
+  await settleAuth();
+  assert.equal(p.d.getElementById('account').hidden, true);
+  assert.equal(p.d.getElementById('user-name').textContent, '');
+  assert.equal(p.d.getElementById('user-email').textContent, '');
+  assert.deepEqual(p.redirects, ['auth.html?reason=session']);
+  p.dom.window.close();
+});
+
 test('telas Auth: rótulos, anúncio de erros e SDK anterior ao controlador', () => {
   for (const file of ['auth.html', 'painel.html']) {
     const dom = new JSDOM(readFileSync(file, 'utf8'));
