@@ -84,7 +84,19 @@ test('Auth simulado: login válido depende de identidade confirmada pelo serviç
   assert.equal(p.redirects[0], 'painel.html');
   p.dom.window.close();
 
-  const unconfirmed = authPage('', '', {});
+  const unconfirmed = authPage('auth.html', '', {
+    getUser: async () => ({
+      data: { user: { id: 'usuario-simulado', email_confirmed_at: null } },
+      error: null
+    })
+  });
+  fillAuth(unconfirmed, 'login');
+  submitAuth(unconfirmed, 'login-form');
+  await settleAuth();
+  assert.deepEqual(unconfirmed.redirects, []);
+  assert.match(unconfirmed.d.getElementById('error').textContent, /Confirme seu e-mail/i);
+  assert.equal(unconfirmed.d.getElementById('login-password').value, '');
+  assert.equal(unconfirmed.d.querySelector('#login-form button').disabled, false);
   unconfirmed.dom.window.close();
 });
 
