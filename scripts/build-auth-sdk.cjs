@@ -1,0 +1,1 @@
+require('esbuild').buildSync({stdin:{contents:"export { createClient } from '@supabase/supabase-js';",resolveDir:process.cwd()},bundle:true,platform:'browser',format:'iife',globalName:'supabase',minify:true,outfile:'vendor/supabase.js',legalComments:'linked'});
